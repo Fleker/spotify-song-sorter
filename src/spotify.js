@@ -49,11 +49,22 @@ async function getAllPlaylistTrackIds(spotify) {
 
   const allIds = new Set();
 
+  const skipped = [];
+
   for (let i = 0; i < playlists.length; i++) {
     const playlist = playlists[i];
     process.stdout.write(`  Scanning playlist ${i + 1}/${playlists.length}: ${playlist.name}\r`);
-    const ids = await getPlaylistTrackIds(spotify, playlist.id);
-    for (const id of ids) allIds.add(id);
+    try {
+      const ids = await getPlaylistTrackIds(spotify, playlist.id);
+      for (const id of ids) allIds.add(id);
+    } catch (err) {
+      skipped.push(playlist.name);
+    }
+  }
+
+  if (skipped.length) {
+    console.log(`\nSkipped ${skipped.length} playlist(s) due to errors:`);
+    skipped.forEach((name) => console.log(`  - ${name}`));
   }
 
   process.stdout.write('\n');
